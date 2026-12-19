@@ -10,6 +10,8 @@ public static class ApplicationProfileValidator
     {
         ArgumentNullException.ThrowIfNull(profile);
         var result = new ValidationResult();
+        if (profile.UseTunnel && (profile.LaunchKind != LaunchKind.Desktop || profile.ProxyMode == ProxyAssignmentMode.DirectNoProxy))
+            result.AddError(nameof(profile.ProxyMode), "Tunnel требует Desktop EXE и назначенный SOCKS5.");
 
         if (string.IsNullOrWhiteSpace(profile.Name))
         {

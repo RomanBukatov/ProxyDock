@@ -29,4 +29,11 @@
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TunnelHostPath)' != ''">
+    <AssemblyMetadata Include="TunnelHostSha256" Value="$(TunnelHostSha256)" />
+    <Content Include="$(TunnelHostPath)" Link="ProxyDock.Host.exe" CopyToPublishDirectory="Always"
+             Condition="'$(PublishSingleFile)' != 'true'" />
+    <EmbeddedResource Include="$(TunnelHostPath)" LogicalName="ProxyDock.Host.exe"
+                      Condition="'$(PublishSingleFile)' == 'true'" />
+  </ItemGroup>
 </Project>

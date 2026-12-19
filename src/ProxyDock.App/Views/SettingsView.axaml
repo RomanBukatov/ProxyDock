@@ -237,6 +237,15 @@
       </StackPanel>
 
       <!-- Принцип работы -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Tunnel · Kill Switch" FontWeight="SemiBold" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Loc[EngineInfo]}" />
+          <Button Content="{Binding Loc[EngineInstall]}" Classes="secondary" Command="{Binding InstallEngineCommand}" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Loc[RecoveryInfo]}" />
+          <Button Content="{Binding Loc[RecoveryButton]}" Classes="secondary" Command="{Binding RecoverTunnelCommand}" />
+        </StackPanel>
+      </Border>
       <Border Classes="card"
               Background="{DynamicResource InfoSoftBrush}"
               BorderBrush="{DynamicResource InfoBrush}">

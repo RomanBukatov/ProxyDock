@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddSingleton<ILaunchStrategy, DesktopLaunchStrategy>();
         services.AddSingleton<ILaunchStrategy, CliTerminalLaunchStrategy>();
         services.AddSingleton<IApplicationLauncher, ApplicationLauncher>();
+        services.AddSingleton<TunnelSession>();
         services.AddSingleton<IUpdateService, VelopackUpdateService>();
 
         return services;

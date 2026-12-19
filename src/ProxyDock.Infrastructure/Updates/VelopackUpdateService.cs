@@ -185,6 +185,8 @@ public sealed class VelopackUpdateService : IUpdateService
     {
         ArgumentNullException.ThrowIfNull(release);
         ArgumentNullException.ThrowIfNull(requestAppShutdown);
+        if (Launching.TunnelStatus.HostRunning)
+            throw new InvalidOperationException("Перед установкой обновления закройте Tunnel-приложения и дождитесь остановки сети ProxyDock.");
 
         if (!release.CanSelfUpdate || release.InternalPayload is not VelopackUpdatePayload payload)
         {

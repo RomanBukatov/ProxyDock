@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <GuardFile Condition="'$(GuardFile)' == ''">../../artifacts/alpha-network/ProxyDockGuard.exe</GuardFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ProxyDock.Core/ProxyDock.Core.csproj" />
+    <Compile Include="../ProxyDock.Network/Job.cs" Link="Job.cs" />
+    <EmbeddedResource Include="$(GuardFile)" LogicalName="Guard" Condition="Exists('$(GuardFile)')" />
+  </ItemGroup>
+  <Target Name="VerifyGuard" BeforeTargets="Publish" Condition="!Exists('$(GuardFile)')">
+    <Error Text="Build ProxyDockGuard with src/ProxyDock.Network/build.ps1 first." />
+  </Target>
+</Project>

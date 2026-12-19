@@ -76,8 +76,8 @@
               Padding="20,5">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Loc[SystemProxyUnchangedShort]}"
+            <Ellipse Width="6" Height="6" Fill="{Binding TunnelStatusBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding TunnelStatusText}"
                        FontSize="11.5"
                        Foreground="{DynamicResource TextMutedBrush}"
                        TextTrimming="CharacterEllipsis"

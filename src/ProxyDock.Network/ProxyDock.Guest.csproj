@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <DefineConstants>$(DefineConstants);PROXYDOCK_GUEST</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ProxyDock.Core/ProxyDock.Core.csproj" />
+    <Compile Include="../ProxyDock.Infrastructure/Proxy/TunnelManager.cs" Link="TunnelManager.cs" />
+  </ItemGroup>
+</Project>

@@ -156,6 +156,7 @@ public sealed partial class ProxyEditorViewModel : ViewModelBase
             };
 
         _name = _working.Name;
+        _useSocks5 = _working.Protocol == ProxyProtocol.Socks5;
         _host = _working.Host;
         _port = _working.Port;
         _username = _working.Username ?? string.Empty;
@@ -193,6 +194,13 @@ public sealed partial class ProxyEditorViewModel : ViewModelBase
         _ = TryApplyRawProxyString(value);
     }
 
+    [ObservableProperty] private bool _useSocks5;
+
+    partial void OnPasswordChanged(string value)
+    {
+        if (!string.IsNullOrEmpty(value)) ClearSavedPassword = false;
+    }
+
     partial void OnHostChanged(string value)
     {
         if (_isApplyingPaste || string.IsNullOrWhiteSpace(value))
@@ -219,7 +227,7 @@ public sealed partial class ProxyEditorViewModel : ViewModelBase
 
     public bool TryApplyRawProxyString(string? rawInput)
     {
-        if (!ProxyInputParser.TryParse(rawInput, out var parsed) || parsed is null)
+        if (!ProxyInputParser.TryParseProfile(rawInput, out var parsed, out var protocol) || parsed is null)
         {
             return false;
         }
@@ -227,15 +235,21 @@ public sealed partial class ProxyEditorViewModel : ViewModelBase
         _isApplyingPaste = true;
         try
         {
-            Host = parsed.Host;
-            Port = parsed.Port;
-
-            if (!string.IsNullOrEmpty(parsed.Username))
+            if (protocol.HasValue)
+            {
+                UseSocks5 = protocol == ProxyProtocol.Socks5;
+                Username = parsed.Username ?? "";
+                Password = parsed.Password ?? "";
+                ClearSavedPassword = parsed.Password is null;
+            }
+            else if (!string.IsNullOrEmpty(parsed.Username))
             {
                 Username = parsed.Username;
             }
 
-            if (parsed.Password is not null)
+            Host = parsed.Host;
+            Port = parsed.Port;
+            if (!protocol.HasValue && parsed.Password is not null)
             {
                 Password = parsed.Password;
                 ClearSavedPassword = false;
@@ -377,6 +391,7 @@ public sealed partial class ProxyEditorViewModel : ViewModelBase
         CancelRunningTest();
 
         _working.Name = Name;
+        _working.Protocol = UseSocks5 ? ProxyProtocol.Socks5 : ProxyProtocol.Http;
         _working.Host = Host;
         _working.Port = Port;
         _working.Username = Username;
@@ -419,7 +434,7 @@ public sealed partial class ProxyEditorViewModel : ViewModelBase
         {
             Id = _working.Id,
             Name = draftName,
-            Protocol = _working.Protocol,
+            Protocol = UseSocks5 ? ProxyProtocol.Socks5 : ProxyProtocol.Http,
             Host = Host,
             Port = Port,
             Username = Username,
@@ -486,6 +501,14 @@ public sealed partial class ApplicationEditorViewModel : ViewModelBase
     private bool _useChromiumProxyFlag;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowAuthChromiumWarning))]
+    [NotifyPropertyChangedFor(nameof(ShowNonChromiumFlagWarning))]
+    private bool _useTunnel;
+
+    [ObservableProperty]
+    private bool _killSwitch;
+
+    [ObservableProperty]
     private bool _useNodeEnvProxy;
 
     [ObservableProperty]
@@ -544,6 +567,8 @@ public sealed partial class ApplicationEditorViewModel : ViewModelBase
                 ProxyMode = initial.ProxyMode,
                 ProxyProfileId = initial.ProxyProfileId,
                 UseChromiumProxyFlag = initial.UseChromiumProxyFlag,
+                UseTunnel = initial.UseTunnel,
+                KillSwitch = initial.KillSwitch,
                 UseNodeEnvProxy = initial.UseNodeEnvProxy,
                 LaunchInTerminal = initial.LaunchInTerminal,
                 KeepTerminalOpen = initial.KeepTerminalOpen,
@@ -571,6 +596,8 @@ public sealed partial class ApplicationEditorViewModel : ViewModelBase
         _selectedProxy = AvailableProxies.FirstOrDefault(p => p.Id == _working.ProxyProfileId)
             ?? AvailableProxies.FirstOrDefault(p => p.IsDefault);
         _useChromiumProxyFlag = _working.UseChromiumProxyFlag;
+        _useTunnel = _working.UseTunnel;
+        _killSwitch = _working.KillSwitch;
         _useNodeEnvProxy = _working.UseNodeEnvProxy;
         _launchInTerminal = _working.LaunchInTerminal;
         _keepTerminalOpen = _working.KeepTerminalOpen;
@@ -632,9 +659,9 @@ public sealed partial class ApplicationEditorViewModel : ViewModelBase
     public bool ShowSpecificProxyPicker => ProxyMode == ProxyAssignmentMode.Specific;
     public string TargetFieldLabel => IsDesktopMode ? "Путь к .exe файлу" : "CLI-команда или путь к файлу";
     public string TargetWatermark => IsDesktopMode ? @"C:\Path\To\App.exe" : "claude, codex или путь к exe/cmd/ps1";
-    public bool ShowAuthChromiumWarning => IsDesktopMode && UseChromiumProxyFlag && ProxyMode != ProxyAssignmentMode.DirectNoProxy
+    public bool ShowAuthChromiumWarning => !UseTunnel && IsDesktopMode && UseChromiumProxyFlag && ProxyMode != ProxyAssignmentMode.DirectNoProxy
         && (SelectedProxy?.HasCredentials == true || (ProxyMode == ProxyAssignmentMode.InheritDefault && AvailableProxies.Any(p => p.IsDefault && p.HasCredentials)));
-    public bool ShowNonChromiumFlagWarning => IsDesktopMode && UseChromiumProxyFlag && InspectedStack is not null && !InspectedStack.SupportsChromiumProxyFlag;
+    public bool ShowNonChromiumFlagWarning => !UseTunnel && IsDesktopMode && UseChromiumProxyFlag && InspectedStack is not null && !InspectedStack.SupportsChromiumProxyFlag;
     public string StackCaveatsText => InspectedStack is null || InspectedStack.Caveats.Count == 0
         ? string.Empty
         : string.Join(Environment.NewLine, InspectedStack.Caveats.Select(c => "• " + c));
@@ -759,6 +786,14 @@ public sealed partial class ApplicationEditorViewModel : ViewModelBase
         _working.ProxyMode = ProxyMode;
         _working.ProxyProfileId = ProxyMode == ProxyAssignmentMode.Specific ? SelectedProxy?.Id : null;
         _working.UseChromiumProxyFlag = LaunchKind == LaunchKind.Desktop && UseChromiumProxyFlag;
+        _working.UseTunnel = LaunchKind == LaunchKind.Desktop && UseTunnel;
+        _working.KillSwitch = _working.UseTunnel && KillSwitch;
+        if (_working.UseTunnel && (ProxyMode == ProxyAssignmentMode.Specific ? SelectedProxy :
+            AvailableProxies.FirstOrDefault(p => p.IsDefault))?.Protocol != ProxyProtocol.Socks5)
+        {
+            ValidationError = "Для Tunnel выберите профиль SOCKS5.";
+            return;
+        }
         _working.UseNodeEnvProxy = UseNodeEnvProxy;
         _working.LaunchInTerminal = LaunchKind == LaunchKind.Cli && LaunchInTerminal;
         _working.KeepTerminalOpen = KeepTerminalOpen;

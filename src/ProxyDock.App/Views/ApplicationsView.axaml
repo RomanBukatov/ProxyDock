@@ -149,6 +149,7 @@
                              IsVisible="{Binding ShowProxyDot}"
                              VerticalAlignment="Center" />
                     <TextBlock Text="{Binding SubtitleText}"
+                               ToolTip.Tip="{Binding SubtitleText}"
                                FontSize="12.5"
                                Foreground="{Binding SubtitleBrush}"
                                TextTrimming="CharacterEllipsis"

@@ -210,7 +210,8 @@ public sealed partial class AppDiagnosticsViewModel : ViewModelBase
         {
             flags.Add("--proxy-server");
         }
-        StrategySummary = _profile.ProxyMode == ProxyAssignmentMode.DirectNoProxy
+        StrategySummary = _profile.UseTunnel ? (_profile.KillSwitch ? "Tunnel · SOCKS5 + WFP" : "Tunnel · SOCKS5") :
+            _profile.ProxyMode == ProxyAssignmentMode.DirectNoProxy
             ? Loc["ProxyModeDirect"]
             : string.Join(" + ", flags);
 

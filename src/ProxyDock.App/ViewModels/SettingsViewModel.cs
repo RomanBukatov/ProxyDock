@@ -27,6 +27,35 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private UpdateReleaseInfo? _pendingUpdateRelease;
     private bool _isLoading;
 
+    [RelayCommand]
+    private async Task InstallEngineAsync()
+    {
+        if (!await _dialogs.ShowConfirmationAsync("sing-box 1.14.10", Loc["EngineConsent"],
+            Loc["EngineInstall"], Loc["BtnCancel"], isDanger: false)) return;
+        try
+        {
+            await Infrastructure.Launching.SingBoxInstaller.InstallAsync();
+            _notifications.Show("Tunnel", Loc["EngineInstalled"], NotificationSeverity.Success);
+        }
+        catch (Exception ex) { _notifications.Show("sing-box", ex.Message, NotificationSeverity.Error); }
+    }
+
+    [RelayCommand]
+    private async Task RecoverTunnelAsync()
+    {
+        if (!await _dialogs.ShowConfirmationAsync("Снять блокировки ProxyDock?",
+            "Сначала закройте все Tunnel-приложения. После снятия фильтров они смогут подключаться напрямую. Действующая сессия не будет остановлена.",
+            "Снять блокировки", "Отмена", isDanger: true)) return;
+        try
+        {
+            using var process = await Task.Run(Infrastructure.Launching.TunnelTransport.StartRecovery);
+            await process.WaitForExitAsync();
+            if (process.ExitCode != 0) throw new IOException("Проверьте, что сеанс Tunnel завершён и у вас есть права администратора.");
+            _notifications.Show("Tunnel", "Фильтры ProxyDock сняты.", NotificationSeverity.Success);
+        }
+        catch (Exception ex) { _notifications.Show("Tunnel", ex.Message, NotificationSeverity.Error); }
+    }
+
     [ObservableProperty]
     private int _themeIndex;
 

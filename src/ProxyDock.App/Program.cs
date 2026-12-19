@@ -5,8 +5,10 @@ namespace ProxyDock.App;
 
 public sealed class Program
 {
-    public const string SingleInstanceMutexName = @"Local\ProxyDock_SingleInstance_v1";
-    public const string ActivationEventName = @"Local\ProxyDock_ShowWindow_v1";
+    internal static bool IsAlpha => ProxyDock.Infrastructure.Updates.AppVersionProvider.GetCurrentVersion()
+        .Contains("-alpha.", StringComparison.Ordinal);
+    public static string SingleInstanceMutexName => IsAlpha ? @"Local\ProxyDock_SingleInstance_alpha" : @"Local\ProxyDock_SingleInstance_v1";
+    public static string ActivationEventName => IsAlpha ? @"Local\ProxyDock_ShowWindow_alpha" : @"Local\ProxyDock_ShowWindow_v1";
 
     [STAThread]
     public static void Main(string[] args)

@@ -68,12 +68,15 @@ public sealed class DesktopLaunchStrategy : ILaunchStrategy
                 "Проверьте парность кавычек в аргументах запуска.");
         }
 
+        if (application.UseTunnel && (parsedArgs.Any(a => a.StartsWith("--proxy-", StringComparison.OrdinalIgnoreCase)) ||
+            application.CustomEnvironmentVariables.Any(v => ProxyEnvironmentBuilder.ProxyVariableNames.Contains(v.Key.Trim(), StringComparer.OrdinalIgnoreCase))))
+            throw new LaunchPreparationException("Для Tunnel уберите ручные параметры прокси и переменные HTTP_PROXY, HTTPS_PROXY и ALL_PROXY.");
         var envDelta = ProxyEnvironmentBuilder.Build(
             proxy,
             credentials,
             application.NoProxyOverride,
             application.CustomEnvironmentVariables,
-            isDirectNoProxy,
+            isDirectNoProxy || application.UseTunnel,
             application.UseNodeEnvProxy);
 
         var stack = discovery.StackInfo ?? _discovery.InspectExecutable(discovery.ResolvedPath, application.TemplateKey);
@@ -83,8 +86,17 @@ public sealed class DesktopLaunchStrategy : ILaunchStrategy
             ? LaunchRoutingStrategy.DirectNoProxy
             : LaunchRoutingStrategy.EnvironmentOnly;
 
-        if (!isDirectNoProxy && proxy is not null && application.UseChromiumProxyFlag)
+        if (application.UseTunnel)
         {
+            strategy = LaunchRoutingStrategy.Tunnel;
+            diagnosticNotes.Add("Общий TUN. Выбранные EXE используют SOCKS5, остальные — DIRECT. DNS системный.");
+        }
+        else if (!isDirectNoProxy && proxy is not null && application.UseChromiumProxyFlag)
+        {
+            if (proxy.Protocol == ProxyProtocol.Socks5 && (credentials != null || proxy.HasCredentials))
+                throw new LaunchPreparationException("Флаг Chromium не передаёт авторизацию SOCKS5.",
+                    "Используйте SOCKS5 с авторизацией по IP или совместимый клиент.");
+
             strategy = LaunchRoutingStrategy.EnvironmentAndChromium;
             var hasManualFlag = parsedArgs.Any(a =>
                 a.StartsWith("--proxy-server", StringComparison.OrdinalIgnoreCase)

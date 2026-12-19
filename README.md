@@ -1,19 +1,32 @@
-# ProxyDock — Windows Desktop HTTP Proxy Launcher
+# ProxyDock — Launcher и SOCKS5 Tunnel для Windows 11
 
 [![CI](https://github.com/RomanBukatov/ProxyDock/actions/workflows/ci.yml/badge.svg)](https://github.com/RomanBukatov/ProxyDock/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/RomanBukatov/ProxyDock?label=release)](https://github.com/RomanBukatov/ProxyDock/releases/latest)
 
-[English](README.en.md) · [Примечания к выпуску 0.1.1](docs/releases/v0.1.1.md)
+[English](README.en.md) · [Примечания к выпуску 0.2.0](docs/releases/v0.2.0.md)
 
-**ProxyDock** — это desktop-приложение для Windows 11 на базе **.NET 10** и **Avalonia UI 12**, предназначенное для запуска отдельных программ через индивидуальные HTTP-прокси **без изменения системного прокси Windows**, реестра, WinHTTP, маршрутизации или глобальных переменных окружения.
+**ProxyDock** запускает приложения в двух режимах. Launcher задаёт прокси в окружении дочернего процесса без повышения прав. Tunnel временно меняет маршруты Windows и направляет выбранные EXE через SOCKS5 по TCP и UDP.
 
-Основной сценарий первой версии — **удобный запуск Windows GUI-приложений** (включая предустановленные профили для **Google Antigravity Desktop**, **Claude Desktop** и **Codex Desktop**, а также произвольных `.exe`). Поддержка CLI-программ в интерактивном терминале (`Windows Terminal` / `PowerShell`) сохранена как дополнительная универсальная возможность.
+## Discord через Tunnel
 
----
+1. Откройте «Настройки → Установить sing-box 1.14.10». ProxyDock отдельно загружает [официальный архив x64](https://github.com/SagerNet/sing-box/releases/tag/v1.14.10) в память и проверяет SHA-256 архива и EXE. Движок и LICENSE сохраняются в `%LOCALAPPDATA%\ProxyDock.Tools`. Применяется GPL-3.0-or-later. ProxyDock не распространяет sing-box или отдельный драйвер [Wintun](https://www.wintun.net/).
+2. Создайте профиль SOCKS5 с числовым IP и портом. При авторизации по IP оставьте логин и пароль пустыми. Для звонков проверьте поддержку UDP ASSOCIATE у провайдера.
+3. Добавьте `Discord.exe` из папки `%LOCALAPPDATA%\Discord\app-<версия>`. Если в старой карточке указан Update.exe или путь без папки версии, выберите EXE заново. Для Discord, PTB и Canary ProxyDock ищет последнюю установленную версию.
+4. Назначьте SOCKS5, включите Tunnel и при необходимости Kill Switch на карточке. Перед первой сессией закройте все выбранные приложения, включая фоновые процессы в трее. При запуске подтвердите UAC для ProxyDock.Host. Программы и интерфейс ProxyDock остаются без повышения прав.
+
+Один сеанс использует настройки всех отмеченных приложений на момент запуска. После изменения профилей или обновления Discord закройте все Tunnel-приложения и дождитесь остановки движка. При выходе последнего процесса движок ждёт около шести секунд. Закрытие интерфейса ProxyDock само по себе сеанс не завершает.
+
+**DIRECT** означает, что sing-box соединяется с адресом назначения без дополнительного SOCKS5. Остальные приложения зависят от общего TUN и сохраняют собственные настройки прокси. Переключение маршрутов может прервать соединения. DNS остаётся системным.
+
+**Kill Switch** использует встроенные фильтры WFP для известных путей EXE в течение сессии. При аварии ограничения могут сохраниться. Закройте Tunnel-приложения и выберите «Настройки → Снять блокировки WFP ProxyDock». Для полной сборки доступна также команда `.\ProxyDock.Host.exe recover` в повышенной PowerShell. Фильтры не проверяют выход, выбранный внутри sing-box, и не защищают системный DNS, новые пути или неизвестные дочерние процессы. Без Kill Switch после сбоя возможен прямой выход.
+
+## Обновление с 0.1.1
+
+Профили HTTP, настройки, история и пароли DPAPI сохраняются в профиле текущего пользователя. Старые карточки остаются в Launcher. Каталог ProxyDock.Alpha автоматически не импортируется. Перед применением обновления завершите Tunnel-приложения. Для отдельной проверки используйте `ProxyDock.exe --data-dir <новая-папка>`.
 
 ## Ключевые особенности
 
-- **Нулевое вмешательство в систему:** переменные окружения (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `http_proxy`, `https_proxy`, `all_proxy`, `NO_PROXY`, `no_proxy`, а также опциональный `NODE_USE_ENV_PROXY=1` для Node.js v22+/v24+) задаются строго через `ProcessStartInfo.Environment` только для запускаемого дочернего процесса.
+- **Launcher:** переменные окружения (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `http_proxy`, `https_proxy`, `all_proxy`, `NO_PROXY`, `no_proxy`, а также опциональный `NODE_USE_ENV_PROXY=1` для Node.js v22+/v24+) задаются строго через `ProcessStartInfo.Environment` только для запускаемого дочернего процесса.
 - **Одновременная работа с разными прокси:** можно запустить несколько приложений одновременно с разными HTTP-прокси или в режиме **«Без прокси»**.
 - **Desktop-first профили и анализ стека:**
   - **Google Antigravity Desktop** — автообнаружение Win32 Electron/Chromium, передача переменных окружения и флага `--proxy-server`.
@@ -41,7 +54,7 @@
 
 Скачать актуальную версию можно на странице [GitHub Releases](https://github.com/RomanBukatov/ProxyDock/releases/latest).
 
-Стабильная версия — [ProxyDock v0.1.1](https://github.com/RomanBukatov/ProxyDock/releases/tag/v0.1.1). Для Windows 11 x64 доступны [установщик с самообновлением](https://github.com/RomanBukatov/ProxyDock/releases/download/v0.1.1/ProxyDockApp-win-Setup.exe), [самообновляемый Portable ZIP](https://github.com/RomanBukatov/ProxyDock/releases/download/v0.1.1/ProxyDockApp-win-Portable.zip), [standalone EXE](https://github.com/RomanBukatov/ProxyDock/releases/download/v0.1.1/ProxyDock-v0.1.1-win-x64-standalone.exe) и [контрольные суммы SHA-256](https://github.com/RomanBukatov/ProxyDock/releases/download/v0.1.1/SHA256SUMS.txt).
+Перед запуском сверьте SHA-256 файла с SHA256SUMS.txt из соответствующего выпуска.
 
 | Вариант | Файл в релизе | Автообновление (Velopack) | Особенности |
 | :--- | :--- | :---: | :--- |
@@ -69,21 +82,21 @@
 
 ### Создание нового релиза
 ```powershell
-git tag v0.1.1
-git push origin v0.1.1
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 Версия сборки (`AssemblyVersion`, `FileVersion`, `InformationalVersion`), пакета Velopack и артефактов автоматически определяется из Git-тега через `Directory.Build.props` (`ProxyDockVersion`).
 
 ### Изолированная проверка обновления между двумя версиями (локально)
-1. Соберите и упакуйте две тестовые версии (`0.1.0` и `0.1.1`) в локальную папку фида с помощью `dotnet vpk pack --packId ProxyDockApp ... --outputDir <feedDir>`.
-2. Распакуйте `ProxyDockApp-win-Portable.zip` версии `0.1.0` в отдельную папку `<installDir>` и подготовьте изолированную папку данных `<dataDir>`.
-3. Запустите `<installDir>\ProxyDock.exe --data-dir <dataDir> --test-update-source <feedDir>` — приложение обнаружит `0.1.1`, скачает обновление, перезапустится как `v0.1.1` и полностью сохранит конфигурацию в `<dataDir>`.
+1. Соберите и упакуйте две тестовые версии (`0.1.1` и `0.2.0`) в локальную папку фида с помощью `dotnet vpk pack --packId ProxyDockApp ... --outputDir <feedDir>`.
+2. Распакуйте `ProxyDockApp-win-Portable.zip` версии `0.1.1` в отдельную папку `<installDir>` и подготовьте изолированную папку данных `<dataDir>`.
+3. Запустите `<installDir>\ProxyDock.exe --data-dir <dataDir> --test-update-source <feedDir>` — проверьте предложение обновления до 0.2.0, подтвердите установку и проверьте сохранность данных.
 
 ---
 
 ## Требования
 
-- **Для запуска готовой Release-сборки:** Windows 11 x64 (Visual Studio и отдельно установленный .NET Runtime не требуются — сборка self-contained, права администратора не требуются).
+- **Для запуска готовой Release-сборки:** Windows 11 x64 (Visual Studio и отдельно установленный .NET Runtime не требуются — сборка self-contained, повышение прав нужно только для сетевого компонента).
 - **Для сборки из исходного кода:**
   - Windows 11 x64
   - [.NET 10 SDK](https://dotnet.microsoft.com/) (`10.0.x`)
@@ -168,7 +181,7 @@ ProxyDock/
 
 ## Ограничения лаунчера и проверка применимости
 
-ProxyDock — это **процессный launcher (уровня `ProcessStartInfo`)**, а не перехватчик трафика уровня ОС (как Proxifier, TUN/VPN или WFP-драйвер):
+Следующие ограничения относятся к Launcher.
 
 1. **Успешный старт процесса ≠ гарантия проксирования.** Если стороннее приложение жёстко использует WinINet/WinHTTP или собственный сокет-стек, игнорирующий `HTTP_PROXY`/`HTTPS_PROXY`, или запускается внутри изолированного системного сервиса Windows, ProxyDock не перехватывает его соединения принудительно и честно отражает уровень применимости (`Подтверждено`, `Совместимо`, `Требует проверки`, `Не проверено`).
 2. **Авторизация в Chromium `--proxy-server`.** Передача `user:pass` в аргументе командной строки небезопасна и не поддерживается универсально в Chromium/Electron. Для прокси с авторизацией в Chromium-приложениях может потребоваться интерактивный ввод или локальный ретранслятор (например, локальный HTTP-прокси на `127.0.0.1` без пароля, перенаправляющий во внешний прокси).
@@ -196,23 +209,16 @@ dotnet run --project src/ProxyDock.App/ProxyDock.App.csproj -c Release
 dotnet test tests/ProxyDock.Tests/ProxyDock.Tests.csproj -c Release
 ```
 
-### Публикация автономного единого EXE (Windows x64, self-contained single-file)
+### Полная сборка с Tunnel и standalone EXE
+
+Нужны MSVC x64 и Windows SDK. Обычный dotnet run предназначен для проверки Launcher. Скрипт собирает Guard и Host, включает контрольную сумму Host в приложение и создаёт каталог `publish/v0.2.0` и одиночный EXE в `publish/standalone20`.
+
 ```powershell
-dotnet restore src/ProxyDock.App/ProxyDock.App.csproj -r win-x64
-dotnet publish src/ProxyDock.App/ProxyDock.App.csproj `
-  -c Release `
-  -r win-x64 `
-  --self-contained true `
-  -p:PublishSingleFile=true `
-  -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true `
-  --no-restore `
-  -o publish/win-x64
+dotnet tool restore
+dotnet build ProxyDock.slnx -c Release
+dotnet test tests/ProxyDock.Tests/ProxyDock.Tests.csproj -c Release
+./src/ProxyDock.Host/Publish-Local.ps1 -StandaloneOutput publish/standalone20
 ```
-
-Готовый исполняемый файл появится по пути `publish/win-x64/ProxyDock.exe`.
-
----
 
 ## Решение распространённых проблем
 

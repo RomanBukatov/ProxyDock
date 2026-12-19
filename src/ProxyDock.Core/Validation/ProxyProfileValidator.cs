@@ -60,6 +60,18 @@ public static partial class ProxyProfileValidator
             result.AddError(nameof(profile.Username), "При использовании пароля необходимо указать имя пользователя (Username).");
         }
 
+        if (!Enum.IsDefined(profile.Protocol))
+            result.AddError(nameof(profile.Protocol), "Неизвестный протокол.");
+
+        if (profile.Protocol == Enums.ProxyProtocol.Socks5 && !string.IsNullOrWhiteSpace(profile.Username))
+        {
+            if (!hasPasswordPending)
+                result.AddError(nameof(profile.Username), "Для SOCKS5 укажите пароль или оставьте оба поля пустыми для доступа по IP.");
+            if (System.Text.Encoding.UTF8.GetByteCount(profile.Username.Trim()) > 255 ||
+                System.Text.Encoding.UTF8.GetByteCount(newPassword ?? "") > 255)
+                result.AddError(nameof(profile.Username), "SOCKS5 допускает до 255 байт UTF-8 в каждом поле авторизации.");
+        }
+
         return result;
     }
 

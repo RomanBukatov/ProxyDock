@@ -5,5 +5,6 @@ namespace ProxyDock.Core.Enums;
 /// </summary>
 public enum ProxyProtocol
 {
-    Http = 0
+    Http = 0,
+    Socks5 = 1
 }

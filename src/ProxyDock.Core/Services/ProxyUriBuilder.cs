@@ -9,6 +9,13 @@ namespace ProxyDock.Core.Services;
 /// </summary>
 public static class ProxyUriBuilder
 {
+    private static string Scheme(ProxyProfile profile) => profile.Protocol switch
+    {
+        Enums.ProxyProtocol.Http => "http",
+        Enums.ProxyProtocol.Socks5 => "socks5",
+        _ => throw new ArgumentOutOfRangeException(nameof(profile.Protocol))
+    };
+
     public static string FormatHost(string host)
     {
         var trimmed = host.Trim();
@@ -29,7 +36,7 @@ public static class ProxyUriBuilder
     {
         ArgumentNullException.ThrowIfNull(profile);
         var host = FormatHost(profile.Host);
-        return $"http://{host}:{profile.Port}";
+        return $"{Scheme(profile)}://{host}:{profile.Port}";
     }
 
     public static string BuildMaskedUri(ProxyProfile profile)
@@ -38,10 +45,10 @@ public static class ProxyUriBuilder
         var host = FormatHost(profile.Host);
         if (profile.HasCredentials || !string.IsNullOrWhiteSpace(profile.Username))
         {
-            return $"http://***@{host}:{profile.Port}";
+            return $"{Scheme(profile)}://***@{host}:{profile.Port}";
         }
 
-        return $"http://{host}:{profile.Port}";
+        return $"{Scheme(profile)}://{host}:{profile.Port}";
     }
 
     public static string BuildRuntimeUri(ProxyProfile profile, ProxyCredentials? credentials)
@@ -53,9 +60,9 @@ public static class ProxyUriBuilder
         {
             var user = Uri.EscapeDataString(credentials.Username);
             var pass = Uri.EscapeDataString(credentials.Password);
-            return $"http://{user}:{pass}@{host}:{profile.Port}";
+            return $"{Scheme(profile)}://{user}:{pass}@{host}:{profile.Port}";
         }
 
-        return $"http://{host}:{profile.Port}";
+        return $"{Scheme(profile)}://{host}:{profile.Port}";
     }
 }

@@ -30,6 +30,7 @@ public static class AppCardMenuBuilder
         flyout.Items.Add(new MenuItem
         {
             Header = loc["MenuLaunchDirect"],
+            IsVisible = !card.Profile.UseTunnel,
             Command = card.LaunchDirectCommand
         });
 
@@ -42,6 +43,7 @@ public static class AppCardMenuBuilder
         changeProxyRoot.Items.Add(new MenuItem
         {
             Header = defaultLabel,
+            IsEnabled = !card.Profile.UseTunnel || card.DefaultProxy?.Protocol == ProxyProtocol.Socks5,
             ToggleType = MenuItemToggleType.Radio,
             IsChecked = card.Profile.ProxyMode == ProxyAssignmentMode.InheritDefault,
             Command = card.CreateAssignProxyCommand(ProxyAssignmentMode.InheritDefault, null)
@@ -55,6 +57,7 @@ public static class AppCardMenuBuilder
                 changeProxyRoot.Items.Add(new MenuItem
                 {
                     Header = $"{proxy.Name} ({ProxyUriBuilder.FormatHost(proxy.Host)}:{proxy.Port})",
+                    IsEnabled = !card.Profile.UseTunnel || proxy.Protocol == ProxyProtocol.Socks5,
                     ToggleType = MenuItemToggleType.Radio,
                     IsChecked = card.Profile.ProxyMode == ProxyAssignmentMode.Specific
                         && card.Profile.ProxyProfileId == proxy.Id,
@@ -67,6 +70,7 @@ public static class AppCardMenuBuilder
         changeProxyRoot.Items.Add(new MenuItem
         {
             Header = loc["ProxyModeDirect"],
+            IsVisible = !card.Profile.UseTunnel,
             ToggleType = MenuItemToggleType.Radio,
             IsChecked = card.Profile.ProxyMode == ProxyAssignmentMode.DirectNoProxy,
             Command = card.CreateAssignProxyCommand(ProxyAssignmentMode.DirectNoProxy, null)

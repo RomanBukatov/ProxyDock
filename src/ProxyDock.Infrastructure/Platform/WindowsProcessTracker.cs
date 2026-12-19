@@ -574,8 +574,10 @@ public sealed class WindowsProcessTracker : IProcessTracker
             };
         }
 
-        // The installed Claude desktop client routes session-end to its app quit handler.
-        var strategyName = string.Equals(application.TemplateKey, BuiltInAppTemplates.ClaudeDesktopKey, StringComparison.OrdinalIgnoreCase)
+        // Discord handles WM_CLOSE by hiding in the tray. Ask only its verified
+        // primary windows to exit, respecting vetoes just as for Claude.
+        var strategyName = DiscordInstallation.Root(targetPath) != null ||
+            string.Equals(application.TemplateKey, BuiltInAppTemplates.ClaudeDesktopKey, StringComparison.OrdinalIgnoreCase)
             ? "SessionEndAppExit"
             : "CloseMainWindow";
         var primaryPids = confirmed
@@ -599,7 +601,7 @@ public sealed class WindowsProcessTracker : IProcessTracker
         if (strategyName == "SessionEndAppExit")
         {
             var status = SendSessionEndToPids(primaryPids);
-            _logger?.LogInformation("Claude session-end PID={Pids} result={Result}", string.Join(",", primaryPids), status);
+            _logger?.LogInformation("Application session-end PID={Pids} result={Result}", string.Join(",", primaryPids), status);
             if (status == SessionEndSignalStatus.Vetoed)
             {
                 var afterVeto = InspectApplication(application, targetPath, current);

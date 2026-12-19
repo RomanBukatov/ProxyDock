@@ -39,6 +39,8 @@ public partial class App : Application
             var verifyStartup = args.Any(a => a.Equals("--verify-startup", StringComparison.OrdinalIgnoreCase));
             var startMinimizedArg = args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
             var customDataDir = Program.TryParseDataDirArgument(args);
+            if (Program.IsAlpha)
+                customDataDir ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProxyDock.Alpha");
             var testUpdateSource = Program.TryParseTestUpdateSourceArgument(args);
             var isUpdateAutoCheckSuppressed = verifyStartup
                 || (customDataDir is not null && string.IsNullOrWhiteSpace(testUpdateSource))
@@ -72,6 +74,11 @@ public partial class App : Application
             loggerProvider.SetMinimumLevel(settings.MinimumLogLevel);
 
             var mainVm = _serviceProvider.GetRequiredService<MainWindowViewModel>();
+            if (!verifyStartup) _ = mainVm.ObserveTunnelAsync(_appLifetimeCts.Token);
+            var notifications = _serviceProvider.GetRequiredService<AppNotificationService>();
+            _serviceProvider.GetRequiredService<Infrastructure.Launching.TunnelSession>().UnexpectedExit += () =>
+                Dispatcher.UIThread.Post(() => notifications.Show("Tunnel остановлен", "Проверьте подключение. Закройте Tunnel-приложения и снимите оставшиеся ограничения WFP в настройках.",
+                    NotificationSeverity.Error, autoDismiss: false));
             _mainWindow = new MainWindow
             {
                 DataContext = mainVm
@@ -122,7 +129,7 @@ public partial class App : Application
             desktop.MainWindow = _mainWindow;
             await mainVm.InitializeAsync();
 
-            if (!verifyStartup && customDataDir is null)
+            if (!verifyStartup && Program.TryParseDataDirArgument(args) is null)
             {
                 StartActivationListener();
             }

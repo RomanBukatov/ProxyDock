@@ -103,6 +103,8 @@ public sealed class ProxyConnectivityTester : IProxyConnectivityTester
                 credentials = await _credentialStore.LoadAsync(profile.Id, cancellationToken).ConfigureAwait(false);
                 if (credentials is null && !string.IsNullOrWhiteSpace(profile.Username))
                 {
+                    if (profile.Protocol == ProxyProtocol.Socks5)
+                        throw new InvalidOperationException("Пароль SOCKS5 недоступен.");
                     credentials = new ProxyCredentials(profile.Username, string.Empty);
                 }
             }
@@ -181,7 +183,7 @@ public sealed class ProxyConnectivityTester : IProxyConnectivityTester
                 HttpsLatencyMs = swHttps.ElapsedMilliseconds,
                 ExternalIp = externalIp,
                 HttpStatusCode = (int)response.StatusCode,
-                Message = $"HTTPS через прокси успешен ({swHttps.ElapsedMilliseconds} мс, TCP {tcpLatencyMs} мс).{ipNote} Это подтверждает доступность диагностического endpoint, но не гарантирует доступ ко всем внешним API.",
+                Message = $"Запрос через {profile.Protocol} успешен ({swHttps.ElapsedMilliseconds} мс, TCP {tcpLatencyMs} мс).{ipNote} Это подтверждает доступность диагностического endpoint, но не гарантирует доступ ко всем внешним API.",
                 CheckedAtUtc = DateTimeOffset.UtcNow
             };
         }
@@ -228,7 +230,7 @@ public sealed class ProxyConnectivityTester : IProxyConnectivityTester
                 HttpsSucceeded = false,
                 TcpLatencyMs = tcpLatencyMs,
                 Message = $"TCP доступен ({tcpLatencyMs} мс), но HTTPS-туннель через прокси не удался: {ex.Message}",
-                SuggestedAction = "Убедитесь, что это HTTP/HTTPS-прокси (с поддержкой CONNECT), а не SOCKS-прокси или обычный веб-сервер.",
+                SuggestedAction = profile.Protocol == ProxyProtocol.Socks5 ? "Проверьте SOCKS5 CONNECT, доступ по IP и учётные данные." : "Убедитесь, что это HTTP/HTTPS-прокси (с поддержкой CONNECT), а не SOCKS-прокси или обычный веб-сервер.",
                 CheckedAtUtc = DateTimeOffset.UtcNow
             };
         }

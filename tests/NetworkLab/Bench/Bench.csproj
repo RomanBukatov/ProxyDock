@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/ProxyDock.Core/ProxyDock.Core.csproj"/>
+    <Compile Include="../../../src/ProxyDock.Infrastructure/Launching/TunnelTransport.cs"/>
+    <Compile Include="../../../src/ProxyDock.Infrastructure/Launching/LaunchPreparationException.cs"/>
+  </ItemGroup>
+</Project>

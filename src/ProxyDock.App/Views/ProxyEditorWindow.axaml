@@ -79,6 +79,9 @@
 
         <!-- Основные поля прокси -->
         <StackPanel Spacing="5">
+          <CheckBox IsChecked="{Binding UseSocks5}" Content="SOCKS5"/>
+          <TextBlock IsVisible="{Binding UseSocks5}" Text="{Binding Loc[ProxySocksHint]}"
+                     FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"/>
           <TextBlock Text="{Binding Loc[ProxyNameLabel]}" Classes="field-label" />
           <TextBox Text="{Binding Name}" PlaceholderText="{Binding Loc[ProxyNamePlaceholder]}" />
         </StackPanel>

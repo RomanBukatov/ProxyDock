@@ -89,32 +89,11 @@ jobs:
             --logger "trx;LogFileName=release-test-results.trx" `
             --results-directory TestResults
 
-      - name: Publish Velopack payload (win-x64)
+      - name: Publish verified Velopack and standalone payloads
+        shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.meta.outputs.VERSION }}
-        run: |
-          dotnet publish src/ProxyDock.App/ProxyDock.App.csproj `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            --no-restore `
-            -p:ProxyDockVersion=$env:RELEASE_VERSION `
-            -o artifacts/publish-velopack
-
-      - name: Publish standalone single-file EXE (win-x64)
-        env:
-          RELEASE_VERSION: ${{ steps.meta.outputs.VERSION }}
-        run: |
-          dotnet publish src/ProxyDock.App/ProxyDock.App.csproj `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            -p:PublishSingleFile=true `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true `
-            --no-restore `
-            -p:ProxyDockVersion=$env:RELEASE_VERSION `
-            -o artifacts/publish-standalone
+        run: ./src/ProxyDock.Host/Publish-Local.ps1 -Version $env:RELEASE_VERSION -Output artifacts/publish-velopack -StandaloneOutput artifacts/publish-standalone
 
       - name: Restore pinned Velopack CLI (vpk)
         run: dotnet tool restore

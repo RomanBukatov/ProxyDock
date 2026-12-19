@@ -112,9 +112,19 @@
         <Border Classes="card" IsVisible="{Binding IsDesktopMode}">
           <StackPanel Spacing="8">
             <TextBlock Text="Параметры Desktop GUI" FontWeight="SemiBold" />
+            <CheckBox Content="Tunnel · SOCKS5 TCP + UDP" IsChecked="{Binding UseTunnel}" />
+            <StackPanel Spacing="6" IsVisible="{Binding UseTunnel}">
+              <TextBlock Text="При запуске Windows запросит права для сетевого компонента. Все отмеченные EXE пойдут через свои SOCKS5. Остальной трафик пройдёт через sing-box в режиме DIRECT. DNS остаётся системным."
+                         Classes="caption" TextWrapping="Wrap" />
+              <CheckBox Content="Kill Switch · WFP для этого приложения" IsChecked="{Binding KillSwitch}" />
+              <TextBlock Text="При аварии блокировка EXE остаётся до ручного восстановления. Без Kill Switch возможен прямой выход. Защита не распространяется на системный DNS и новые пути EXE."
+                         Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
             <CheckBox Content="Передавать флаг Chromium/Electron (--proxy-server=http://host:port)"
+                      IsVisible="{Binding !UseTunnel}"
                       IsChecked="{Binding UseChromiumProxyFlag}" />
             <TextBlock Text="Рекомендуется для Electron/Chromium/Owl-приложений (Google Antigravity, Codex Desktop, Claude Desktop и др.). Пароль в аргументы запуска не подставляется."
+                       IsVisible="{Binding !UseTunnel}"
                        Classes="caption"
                        TextWrapping="Wrap" />
 

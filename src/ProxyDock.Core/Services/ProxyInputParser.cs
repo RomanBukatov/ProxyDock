@@ -16,6 +16,18 @@ public sealed record ParsedProxyInput(
 /// </summary>
 public static class ProxyInputParser
 {
+    public static bool TryParseProfile(string? input, out ParsedProxyInput? parsed, out Enums.ProxyProtocol? protocol)
+    {
+        var value = input?.Trim() ?? "";
+        if (value.StartsWith("socks5://", StringComparison.OrdinalIgnoreCase))
+        {
+            protocol = Enums.ProxyProtocol.Socks5;
+            return TryParseUri(value, true, out parsed);
+        }
+        protocol = value.Contains("://") ? Enums.ProxyProtocol.Http : null;
+        return TryParse(value, out parsed);
+    }
+
     public static bool TryParse(string? rawInput, out ParsedProxyInput? parsed)
     {
         parsed = null;
@@ -99,7 +111,7 @@ public static class ProxyInputParser
             return false;
         }
 
-        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != "socks5")
         {
             return false;
         }

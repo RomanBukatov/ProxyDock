@@ -273,11 +273,14 @@ public sealed class ProcessLifecycleRegressionTests
         }
     }
 
-    [Fact]
-    public async Task GracefulClose_OnCloseToTrayElectronProfile_UsesSessionEnd_AndExitsCleanly()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GracefulClose_OnCloseToTrayElectronProfile_UsesSessionEnd_AndExitsCleanly(bool discord)
     {
         using var scope = new TempTestScope();
-        var exe = CopyTestChildToDirectory(Path.Combine(scope.RootPath, "app"));
+        var exe = discord ? CopyTestChildToDirectory(Path.Combine(scope.RootPath,"Discord","app-1.0.1"),"Discord.exe")
+                          : CopyTestChildToDirectory(Path.Combine(scope.RootPath, "app"));
         var markerFile = Path.Combine(scope.RootPath, "graceful-saved.txt");
 
         var apps = scope.Services.GetRequiredService<IApplicationProfileService>();
@@ -286,7 +289,7 @@ public sealed class ProcessLifecycleRegressionTests
             Name = "Tray Electron Sim",
             LaunchKind = LaunchKind.Desktop,
             ExecutableOrCommand = exe,
-            TemplateKey = BuiltInAppTemplates.ClaudeDesktopKey,
+            TemplateKey = discord ? null : BuiltInAppTemplates.ClaudeDesktopKey,
             UseChromiumProxyFlag = true
         });
 

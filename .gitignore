@@ -16,3 +16,4 @@ coverage/
 *.trx
 *.coverage
 *.log
+/artifacts/alpha-network/

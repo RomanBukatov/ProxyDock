@@ -8,7 +8,7 @@ namespace ProxyDock.Core.Services;
 /// </summary>
 public static partial class SecretRedactor
 {
-    [GeneratedRegex(@"(https?://)([^:\s/@]+):([^@\s/]+)@", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"((?:https?|socks5)://)([^:\s/@]+):([^@\s/]+)@", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UriUserInfoRegex();
 
     [GeneratedRegex(@"(--?(?:password|passwd|pwd|token|api[-_]?key|secret|auth|bearer)\s*[= ]\s*)(""[^""]*""|'[^']*'|[^\s]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

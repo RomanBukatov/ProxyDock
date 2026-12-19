@@ -8,5 +8,6 @@ public enum LaunchRoutingStrategy
     EnvironmentOnly = 0,
     EnvironmentAndChromium = 1,
     CliTerminal = 2,
-    DirectNoProxy = 3
+    DirectNoProxy = 3,
+    Tunnel = 4
 }

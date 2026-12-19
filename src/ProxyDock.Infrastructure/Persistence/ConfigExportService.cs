@@ -60,6 +60,8 @@ public sealed class ConfigExportService : IConfigExportService
             ProxyMode = a.ProxyMode,
             ProxyProfileId = a.ProxyProfileId,
             UseChromiumProxyFlag = a.UseChromiumProxyFlag,
+            UseTunnel = a.UseTunnel,
+            KillSwitch = a.KillSwitch,
             UseNodeEnvProxy = a.UseNodeEnvProxy,
             LaunchInTerminal = a.LaunchInTerminal,
             KeepTerminalOpen = a.KeepTerminalOpen,

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/v0.2.0
   pull_request:
     branches:
       - main
@@ -55,15 +56,9 @@ jobs:
           path: TestResults/*.trx
           if-no-files-found: warn
 
-      - name: Publish verification build (win-x64)
-        run: |
-          dotnet restore src/ProxyDock.App/ProxyDock.App.csproj -r win-x64
-          dotnet publish src/ProxyDock.App/ProxyDock.App.csproj `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            --no-restore `
-            -o publish/ci-win-x64
+      - name: Publish complete verification build (win-x64)
+        shell: pwsh
+        run: ./src/ProxyDock.Host/Publish-Local.ps1 -Output publish/ci-win-x64
 
       - name: Smoke-test startup verification
         shell: pwsh

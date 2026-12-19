@@ -1,10 +1,12 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ProxyDock.Host/ProxyDock.Host.csproj" />
     <Project Path="src/ProxyDock.Core/ProxyDock.Core.csproj" />
     <Project Path="src/ProxyDock.Infrastructure/ProxyDock.Infrastructure.csproj" />
     <Project Path="src/ProxyDock.App/ProxyDock.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="src/ProxyDock.Network/ProxyDock.Guest.csproj" />
     <Project Path="tests/ProxyDock.TestChild/ProxyDock.TestChild.csproj" />
     <Project Path="tests/ProxyDock.Tests/ProxyDock.Tests.csproj" />
   </Folder>

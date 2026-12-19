@@ -63,7 +63,7 @@ public sealed class ProxyAwareFileDownloader : IFileDownloader, IDisposable
                     throw new InvalidOperationException("Выбран режим обновления через HTTP-прокси, но профиль прокси не найден.");
                 }
 
-                var proxyUri = new Uri($"http://{ProxyUriBuilder.FormatHost(proxy.Host)}:{proxy.Port}");
+                var proxyUri = new Uri(ProxyUriBuilder.BuildDisplayUri(proxy));
                 var webProxy = new WebProxy(proxyUri)
                 {
                     BypassProxyOnLocal = false

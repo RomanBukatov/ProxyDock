@@ -118,6 +118,10 @@ public sealed class ProxyProfileService : IProxyProfileService
                 profile.HasCredentials = false;
             }
 
+            if (profile.Protocol == ProxyDock.Core.Enums.ProxyProtocol.Socks5 &&
+                profile.Username != null && !profile.HasCredentials)
+                throw new InvalidOperationException("Пароль SOCKS5 недоступен. Введите его повторно.");
+
             // Если это первый профиль в системе, автоматически делаем его профилем по умолчанию.
             if (list.Count == 0)
             {
@@ -277,7 +281,7 @@ public sealed class ProxyProfileService : IProxyProfileService
             if (app.ProxyProfileId == id)
             {
                 app.ProxyProfileId = null;
-                if (app.ProxyMode == ProxyAssignmentMode.Specific)
+                if (!app.UseTunnel && app.ProxyMode == ProxyAssignmentMode.Specific)
                 {
                     app.ProxyMode = ProxyAssignmentMode.InheritDefault;
                 }

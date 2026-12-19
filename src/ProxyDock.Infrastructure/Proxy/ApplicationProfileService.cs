@@ -106,6 +106,8 @@ public sealed class ApplicationProfileService : IApplicationProfileService
             ProxyMode = source.ProxyMode,
             ProxyProfileId = source.ProxyProfileId,
             UseChromiumProxyFlag = source.UseChromiumProxyFlag,
+            UseTunnel = source.UseTunnel,
+            KillSwitch = source.KillSwitch,
             UseNodeEnvProxy = source.UseNodeEnvProxy,
             LaunchInTerminal = source.LaunchInTerminal,
             KeepTerminalOpen = source.KeepTerminalOpen,

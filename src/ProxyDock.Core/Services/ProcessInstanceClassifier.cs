@@ -96,6 +96,7 @@ public static partial class ProcessInstanceClassifier
         var hasMsixContext = !string.IsNullOrWhiteSpace(context.ExpectedPackageFamilyName)
             || !string.IsNullOrWhiteSpace(normalizedPackageRoot);
 
+        var discordRoot = DiscordInstallation.Root(normalizedExpectedMain);
         var filtered = new List<(RawProcessCandidate Candidate, bool ByMsix, bool ByPath)>();
 
         foreach (var candidate in candidates)
@@ -167,6 +168,12 @@ public static partial class ProcessInstanceClassifier
 
                     matchedByPath = true;
                 }
+            }
+            else if (discordRoot != null && candidate.MatchedByPrimaryName)
+            {
+                if (!discordRoot.Equals(DiscordInstallation.Root(normalizedCandPath), StringComparison.OrdinalIgnoreCase))
+                    continue;
+                matchedByPath = true;
             }
             else if (candidate.MatchedByPrimaryName && !context.IsWindowsAppsAlias)
             {

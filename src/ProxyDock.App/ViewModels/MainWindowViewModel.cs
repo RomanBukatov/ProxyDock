@@ -125,6 +125,33 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isTrayEnabled;
 
+    [ObservableProperty]
+    private string _tunnelStatusText = string.Empty;
+
+    [ObservableProperty]
+    private IBrush? _tunnelStatusBrush;
+
+    internal async Task ObserveTunnelAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            do
+            {
+                var state = await Task.Run(Infrastructure.Launching.TunnelStatus.Read, ct);
+                if (ct.IsCancellationRequested) return;
+                TunnelStatusText = Loc["TunnelStatus" + state];
+                TunnelStatusBrush = FormatHelpers.Brush(state switch
+                {
+                    Infrastructure.Launching.TunnelState.Protected or Infrastructure.Launching.TunnelState.Direct => "SuccessBrush",
+                    Infrastructure.Launching.TunnelState.Off => "TextMutedBrush",
+                    _ => "WarningBrush"
+                });
+            } while (await timer.WaitForNextTickAsync(ct));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
     public MainWindowViewModel(
         ILocalizationService loc,
         IConfigDiagnosticsStore diagnostics,

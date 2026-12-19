@@ -39,7 +39,7 @@ public sealed class WindowsExecutableDiscoveryService : IExecutableDiscoveryServ
 
         if (kind == LaunchKind.Desktop)
         {
-            return ResolveDesktopTarget(trimmed, templateKey);
+            return ResolveDesktopTarget(DiscordInstallation.Resolve(trimmed), templateKey);
         }
 
         return ResolveCliTarget(trimmed);

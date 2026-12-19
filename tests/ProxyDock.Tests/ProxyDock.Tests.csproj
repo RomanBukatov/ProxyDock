@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../NetworkLab/DiscordSandbox.cs" Link="NetworkLab/DiscordSandbox.cs" />
     <ProjectReference Include="..\..\src\ProxyDock.Core\ProxyDock.Core.csproj" />
     <ProjectReference Include="..\..\src\ProxyDock.Infrastructure\ProxyDock.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\ProxyDock.App\ProxyDock.App.csproj" />

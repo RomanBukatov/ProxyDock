@@ -23,6 +23,7 @@ public sealed class ApplicationLauncher : IApplicationLauncher
     private readonly IProcessTracker _processTracker;
     private readonly ILaunchHistoryRepository _historyRepository;
     private readonly ILogger<ApplicationLauncher> _logger;
+    private readonly TunnelSession _tunnel;
 
     public ApplicationLauncher(
         IEnumerable<ILaunchStrategy> strategies,
@@ -33,7 +34,7 @@ public sealed class ApplicationLauncher : IApplicationLauncher
         IExecutableDiscoveryService discovery,
         IProcessTracker processTracker,
         ILaunchHistoryRepository historyRepository,
-        ILogger<ApplicationLauncher> logger)
+        ILogger<ApplicationLauncher> logger, TunnelSession tunnel)
     {
         _strategies = strategies;
         _proxyService = proxyService;
@@ -44,6 +45,7 @@ public sealed class ApplicationLauncher : IApplicationLauncher
         _processTracker = processTracker;
         _historyRepository = historyRepository;
         _logger = logger;
+        _tunnel = tunnel;
     }
 
     public async Task<LaunchResult> LaunchAsync(LaunchRequest request, CancellationToken cancellationToken = default)
@@ -57,6 +59,8 @@ public sealed class ApplicationLauncher : IApplicationLauncher
 
         try
         {
+            if (app.UseTunnel && (isDirectNoProxy || app.LaunchKind != LaunchKind.Desktop))
+                throw new LaunchPreparationException("Сначала отключите Tunnel в настройках приложения.");
             if (!isDirectNoProxy)
             {
                 if (request.ProxyOverrideId is Guid overrideId)
@@ -96,6 +100,8 @@ public sealed class ApplicationLauncher : IApplicationLauncher
                 if (probe.Found && !string.IsNullOrWhiteSpace(probe.ResolvedPath))
                 {
                     runningInspection = _processTracker.InspectApplication(app, probe.ResolvedPath);
+                    if (app.UseTunnel && runningInspection.HasActiveMainInstance)
+                        throw new LaunchPreparationException("Для запуска через Tunnel полностью закройте приложение, включая значок в трее.");
 
                     if (runningInspection.HasActiveMainInstance
                         && settings.ConfirmBeforeRelaunchingRunningApp
@@ -144,6 +150,12 @@ public sealed class ApplicationLauncher : IApplicationLauncher
                 isDirectNoProxy,
                 cancellationToken).ConfigureAwait(false);
 
+            if (app.UseTunnel)
+            {
+                if (effectiveProxy?.Protocol != ProxyProtocol.Socks5 || plan.Strategy != LaunchRoutingStrategy.Tunnel)
+                    throw new LaunchPreparationException("Tunnel требует SOCKS5 и настольный EXE.");
+                await _tunnel.PrepareAsync(app, plan.FileName, effectiveProxy, credentials, cancellationToken).ConfigureAwait(false);
+            }
             return await ExecutePlanAsync(app, effectiveProxy, plan, settings, runningInspection, cancellationToken).ConfigureAwait(false);
         }
         catch (LaunchPreparationException ex)

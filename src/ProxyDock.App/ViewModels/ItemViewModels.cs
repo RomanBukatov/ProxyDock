@@ -182,7 +182,8 @@ public sealed partial class AppCardViewModel : ObservableObject
     private Task ForceAsync() => ManageAsync!(this, LifecycleAction.Force);
     public bool ShowMissingWarning => !TargetFound;
     public bool ShowProxyDot => TargetFound;
-    public string SubtitleText => TargetFound ? AssignedProxyLabel : Loc["TargetMissingShort"];
+    public string SubtitleText => !TargetFound ? Loc["TargetMissingShort"] : !Profile.UseTunnel ? AssignedProxyLabel :
+        (Profile.KillSwitch ? "Tunnel + Kill Switch · " : "Tunnel · ") + AssignedProxyLabel;
     public IBrush SubtitleBrush => TargetFound ? FormatHelpers.Brush("TextSecondaryBrush") : FormatHelpers.Brush("ErrorBrush");
     public IBrush ProxyStatusDotBrush => Profile.ProxyMode == ProxyAssignmentMode.DirectNoProxy
         ? FormatHelpers.Brush("TextMutedBrush")
@@ -274,7 +275,8 @@ public sealed partial class ProxyCardViewModel : ObservableObject
     public ProxyProfile Profile { get; }
     public ILocalizationService Loc { get; }
     public string Name => Profile.Name;
-    public string EndpointDisplay => $"{ProxyUriBuilder.FormatHost(Profile.Host)}:{Profile.Port}";
+    public string EndpointDisplay => (Profile.Protocol == ProxyProtocol.Socks5 ? "SOCKS5 " : "") + $"{ProxyUriBuilder.FormatHost(Profile.Host)}:{Profile.Port}";
+
     public bool IsDefault => Profile.IsDefault;
     public bool HasAuth => Profile.HasCredentials || !string.IsNullOrWhiteSpace(Profile.Username);
     public string AuthBadgeText => string.IsNullOrWhiteSpace(Profile.Username)
@@ -366,6 +368,7 @@ public sealed class HistoryItemViewModel
         LaunchRoutingStrategy.EnvironmentOnly => "Env процесса",
         LaunchRoutingStrategy.CliTerminal => "Терминал",
         LaunchRoutingStrategy.DirectNoProxy => "Без прокси",
+        LaunchRoutingStrategy.Tunnel => "Tunnel · SOCKS5",
         _ => Entry.Strategy.ToString()
     };
     public string ProxyLabel => string.IsNullOrWhiteSpace(Entry.ProxyDisplayAddress)
